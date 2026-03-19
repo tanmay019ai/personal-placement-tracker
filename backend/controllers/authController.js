@@ -8,7 +8,7 @@ const generateToken = (id) => {
 };
 
 const registerUser = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, placementCell } = req.body;
 
   try {
     const userExists = await User.findOne({ email });
@@ -21,6 +21,7 @@ const registerUser = async (req, res) => {
       name,
       email,
       password,
+      placementCell: placementCell || 'General',
     });
 
     if (user) {
@@ -29,6 +30,7 @@ const registerUser = async (req, res) => {
         name: user.name,
         email: user.email,
         streak: user.streak,
+        placementCell: user.placementCell,
         token: generateToken(user._id),
       });
     } else {
@@ -55,6 +57,7 @@ const authUser = async (req, res) => {
         name: user.name,
         email: user.email,
         streak: user.streak,
+        placementCell: user.placementCell,
         token: generateToken(user._id),
       });
     } else {
@@ -74,6 +77,7 @@ const getUserProfile = async (req, res) => {
       name: user.name,
       email: user.email,
       streak: user.streak,
+      placementCell: user.placementCell,
     });
   } else {
     res.status(404).json({ message: 'User not found' });

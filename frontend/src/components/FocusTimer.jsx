@@ -3,7 +3,7 @@ import { Play, Square, RotateCcw } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
-const FocusTimer = () => {
+const FocusTimer = ({ socket, cellName, userId, userName }) => {
   const [timeLeft, setTimeLeft] = useState(25 * 60); // 25 mins
   const [isActive, setIsActive] = useState(false);
   const { user } = useAuth();
@@ -20,6 +20,19 @@ const FocusTimer = () => {
     }
     return () => clearInterval(interval);
   }, [isActive, timeLeft]);
+
+  // Synchronize status with Placement Cell
+  useEffect(() => {
+    if (socket && cellName) {
+      socket.emit('timer-update', {
+        cellName,
+        userId,
+        userName,
+        status: isActive ? 'started' : 'idle',
+        timeRemaining: timeLeft
+      });
+    }
+  }, [isActive, socket, cellName, userId, userName, timeLeft]);
 
   const saveSession = async (durationMinutes) => {
     if (!user) return;

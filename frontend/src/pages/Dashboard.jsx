@@ -5,18 +5,35 @@ import DayCard from '../components/DayCard';
 import FocusTimer from '../components/FocusTimer';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:5000');
 
 const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
   const [analytics, setAnalytics] = useState(null);
+  const [liveUsers, setLiveUsers] = useState({});
 
   useEffect(() => {
     if (!user) {
       navigate('/login');
       return;
     }
+    
+    // Join Placement Cell room
+    const cellName = user.placementCell || 'General';
+    socket.emit('join-cell', cellName);
+
+    // Setup socket listener for live focus status
+    const handleTimerUpdate = (data) => {
+      setLiveUsers(prev => ({
+        ...prev,
+        [data.userId]: data
+      }));
+    };
+    socket.on('cell-timer-update', handleTimerUpdate);
 
     const fetchData = async () => {
       try {
@@ -33,6 +50,10 @@ const Dashboard = () => {
     };
 
     fetchData();
+
+    return () => {
+      socket.off('cell-timer-update', handleTimerUpdate);
+    };
   }, [user, navigate]);
 
   const handleToggle = async (key, status) => {
@@ -66,7 +87,7 @@ const Dashboard = () => {
       <header className="flex justify-between items-end border-b border-gray-800 pb-4">
         <div>
           <h1 className="text-4xl neon-text mb-2 tracking-widest uppercase">Command Center</h1>
-          <p className="text-gray-400">March 2026 - July 2027 Placement Protocol</p>
+          <p className="text-gray-400">Placement 2028 Protocol | Cell: <span className="text-cyber-red font-bold">{user.placementCell || 'General'}</span></p>
         </div>
         <div className="text-right">
           <div className="text-3xl font-rajdhani font-bold">Protocol <span className="text-cyber-red">Active</span></div>
@@ -86,7 +107,28 @@ const Dashboard = () => {
 
         {/* Sidebar: Analytics & Timer */}
         <div className="space-y-6">
-          <FocusTimer />
+          <FocusTimer socket={socket} cellName={user.placementCell || 'General'} userId={user._id || user.id || 'anonymous'} userName={user.name || 'Hacker'} />
+
+          {/* Live Placement Cell */}
+          <div className="glass-panel">
+            <h3 className="text-gray-400 mb-4 uppercase tracking-widest font-rajdhani">Live in {user.placementCell || 'General'} Cell</h3>
+            <div className="space-y-3 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+              {Object.values(liveUsers).length === 0 ? (
+                <div className="text-gray-600 text-sm text-center">No other operatives online...</div>
+              ) : (
+                Object.values(liveUsers).map((u, i) => (
+                  <div key={i} className="flex justify-between items-center text-sm p-2 bg-cyber-darker rounded border border-gray-800">
+                    <span className="text-gray-300 truncate w-24">{u.userName}</span>
+                    {u.status === 'started' ? (
+                      <span className="text-green-500 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-green-500 animate-ping"></span> Focusing</span>
+                    ) : (
+                      <span className="text-gray-500">Idle</span>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
 
           {/* Stats Analytics Area */}
           <div className="glass-panel">

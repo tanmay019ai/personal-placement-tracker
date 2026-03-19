@@ -32,9 +32,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, placementCell) => {
     try {
-      const { data } = await axios.post('http://localhost:5000/api/auth/register', { name, email, password });
+      const { data } = await axios.post('http://localhost:5000/api/auth/register', { name, email, password, placementCell });
       setUser(data);
       localStorage.setItem('userInfo', JSON.stringify(data));
       navigate('/');

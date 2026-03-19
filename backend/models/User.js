@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   streak: { type: Number, default: 0 },
   lastActive: { type: Date },
-  totalFocusTime: { type: Number, default: 0 } // in minutes
+  totalFocusTime: { type: Number, default: 0 }, // in minutes
+  placementCell: { type: String, default: 'General' }
 }, { timestamps: true });
 
 // Hash password before saving
