@@ -16,6 +16,11 @@ const Navbar = () => {
         </Link>
         
         <div className="flex items-center gap-6">
+          {user && (
+            <Link to="/plan" className="text-sm font-rajdhani tracking-widest text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-cyber-red">
+              STRATEGIC PLANNER
+            </Link>
+          )}
           <div className="flex items-center gap-2 text-sm font-rajdhani tracking-widest text-cyber-red border border-cyber-red/50 px-3 py-1 rounded bg-cyber-red/5">
             <span className="w-2 h-2 rounded-full bg-cyber-red animate-pulse"></span>
             {user ? 'SYSTEM ONLINE' : 'DISCONNECTED'}

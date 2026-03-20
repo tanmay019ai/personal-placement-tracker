@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import MonthPlanner from './pages/MonthPlanner';
 import { AuthProvider } from './context/AuthContext';
 
 function App() {
@@ -13,7 +14,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/login" element={<Login />} />
-            {/* Add more routes soon */}
+            <Route path="/plan" element={<MonthPlanner />} />
           </Routes>
         </main>
       </div>

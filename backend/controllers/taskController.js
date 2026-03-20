@@ -1,4 +1,5 @@
 const Task = require('../models/Task');
+const MonthPlan = require('../models/MonthPlan');
 const { getTopicForDate } = require('../utils/roadmapUtil');
 
 const getDailyTask = async (req, res) => {
@@ -9,15 +10,28 @@ const getDailyTask = async (req, res) => {
     let task = await Task.findOne({ userId: req.user._id, date: targetDate });
 
     if (!task) {
-      const todayTopics = getTopicForDate(targetDate);
-      
+      // Get exact 'YYYY-MM' matching the targetDate
+      const yearMonth = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}`;
+      const plan = await MonthPlan.findOne({ userId: req.user._id, yearMonth });
+
+      const defaultTopics = getTopicForDate(targetDate);
+      let dayOfMonth = targetDate.getDate() - 1; // 0-indexed day for arrays
+
+      // Override if plan exists and arrays have items
+      const getTopic = (planArr, defaultTopic) => {
+        if (planArr && planArr.length > 0) {
+          return planArr[dayOfMonth % planArr.length];
+        }
+        return defaultTopic;
+      };
+
       task = await Task.create({
         userId: req.user._id,
         date: targetDate,
-        dsa: { topic: todayTopics.dsa },
-        backend: { topic: todayTopics.backend },
-        core: { topic: todayTopics.core },
-        system: { topic: todayTopics.system }
+        dsa: { topic: plan ? getTopic(plan.dsaTopics, defaultTopics.dsa) : defaultTopics.dsa },
+        backend: { topic: plan ? getTopic(plan.backendTopics, defaultTopics.backend) : defaultTopics.backend },
+        core: { topic: plan ? getTopic(plan.coreTopics, defaultTopics.core) : defaultTopics.core },
+        system: { topic: plan ? getTopic(plan.systemTopics, defaultTopics.system) : defaultTopics.system }
       });
     }
 
